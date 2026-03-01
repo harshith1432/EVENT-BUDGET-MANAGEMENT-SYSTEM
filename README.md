@@ -2,16 +2,7 @@
 
 A production-ready, scalable, secure, and AI-assisted web platform that helps users plan, manage, analyze, and optimize event budgets.
 
-## 📸 Screenshots
 
-### Financial Dashboard
-![Dashboard](C:/Users/harsh/.gemini/antigravity/brain/2a8d4911-497e-4c21-8daa-571238f2aca5/dashboard_screenshot_1772387203488.png)
-
-### Finance & Event Management
-![Event Management](C:/Users/harsh/.gemini/antigravity/brain/2a8d4911-497e-4c21-8daa-571238f2aca5/event_management_screenshot_1772387221818.png)
-
-### Secure Authentication
-![Login](C:/Users/harsh/.gemini/antigravity/brain/2a8d4911-497e-4c21-8daa-571238f2aca5/login_screenshot_1772387241887.png)
 
 
 ## ✨ Core Features
