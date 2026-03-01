@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Events - Event Budget Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .event-card {
+            cursor: pointer;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .event-card:hover {
+            border-left: 4px solid var(--success-color);
+        }
+
+        .list-group-item {
+            background: transparent;
+            border-color: var(--border-color);
+            color: var(--text-color);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrapper">
+        <!-- Sidebar -->
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header d-flex justify-content-between align-items-center">
+                <h3 class="mb-0 fw-bold">EBMS</h3>
+            </div>
+            <div class="p-3">
+                <p class="text-muted small mb-0">Welcome,</p>
+                <div class="d-flex align-items-center gap-2">
+                    <h5 id="userNameDisplay" class="fw-bold mb-0">User</h5>
+                    <span id="userRoleBadge" class="badge bg-primary rounded-pill small">Role</span>
+                </div>
+            </div>
+            <ul class="list-unstyled components">
+                <li>
+                    <a href="/"><i class="fas fa-home me-2"></i> Dashboard</a>
+                </li>
+                <li class="active">
+                    <a href="/events"><i class="fas fa-calendar-alt me-2"></i> Manage Events</a>
+                </li>
+                <li class="mt-5">
+                    <a href="#" id="logoutBtn" class="text-danger"><i class="fas fa-sign-out-alt me-2"></i> Logout</a>
+                </li>
+            </ul>
+        </nav>
+
+        <div id="content" class="w-100">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="fw-bold">Event Management</h2>
+                <button id="createEventBtn" class="btn btn-primary-custom shadow-sm" data-bs-toggle="modal"
+                    data-bs-target="#createEventModal"><i class="fas fa-plus"></i> Create Event</button>
+            </div>
+
+            <!-- List of Events -->
+            <div class="row" id="eventsListContainer">
+                <div class="col-12 text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Event Details Section (Hidden by default) -->
+            <div id="eventDetailsSection" style="display: none;">
+                <button class="btn btn-outline-secondary mb-4 btn-sm" id="backToEventsBtn"><i
+                        class="fas fa-arrow-left"></i> Back to Events</button>
+
+                <div class="d-flex justify-content-between align-items-center mb-4 bg-primary text-white p-4 rounded-4 shadow-sm"
+                    style="background: linear-gradient(45deg, var(--primary-color), var(--secondary-color)) !important;">
+                    <div>
+                        <h3 class="fw-bold mb-1" id="detailEventName">Event Name</h3>
+                        <p class="mb-0 opacity-75"><i class="fas fa-map-marker-alt me-1"></i> <span
+                                id="detailEventLocation">Location</span> • <i class="fas fa-users me-1 ms-2"></i> <span
+                                id="detailEventAttendees">0</span> Attendees</p>
+                    </div>
+                    <div class="text-end">
+                        <h5 class="opacity-75 mb-0">Planned Budget</h5>
+                        <h2 class="fw-bold mb-0" id="detailEventBudget">₹0</h2>
+                        <span class="badge bg-light text-primary mt-2 shadow-sm" id="detailEventDate">Date</span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Budget Categories -->
+                    <div class="col-lg-4 col-md-12 mb-4">
+                        <div class="glass-card h-100 p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2"
+                                style="border-color: var(--border-color) !important;">
+                                <h5 class="fw-bold mb-0"><i class="fas fa-chart-pie text-primary me-2"></i> Allocations
+                                </h5>
+                                <button id="addCategoryBtn" class="btn btn-sm btn-outline-primary"
+                                    data-bs-toggle="modal" data-bs-target="#addCategoryModal" title="Add Category"><i
+                                        class="fas fa-plus"></i></button>
+                            </div>
+                            <ul class="list-group list-group-flush" id="categoriesList">
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Incomes -->
+                    <div class="col-lg-4 col-md-12 mb-4">
+                        <div class="glass-card h-100 p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2"
+                                style="border-color: var(--border-color) !important;">
+                                <h5 class="fw-bold mb-0"><i class="fas fa-coins text-success me-2"></i> Incomes</h5>
+                                <button id="addIncomeBtn" class="btn btn-sm btn-outline-success" data-bs-toggle="modal"
+                                    data-bs-target="#addIncomeModal" title="Add Income"><i
+                                        class="fas fa-plus"></i></button>
+                            </div>
+                            <ul class="list-group list-group-flush" id="incomesList">
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Expenses -->
+                    <div class="col-lg-4 col-md-12 mb-4">
+                        <div class="glass-card h-100 p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2"
+                                style="border-color: var(--border-color) !important;">
+                                <h5 class="fw-bold mb-0"><i class="fas fa-file-invoice-dollar text-danger me-2"></i>
+                                    Expenses</h5>
+                                <button id="addExpenseBtn" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal"
+                                    data-bs-target="#addExpenseModal" title="Add Expense"><i
+                                        class="fas fa-plus"></i></button>
+                            </div>
+                            <ul class="list-group list-group-flush" id="expensesList">
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Create Event -->
+    <div class="modal fade" id="createEventModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content glass-card border-0">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">Create New Event</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="createEventForm">
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Event Name</label>
+                            <input type="text" class="form-control bg-transparent text-body" id="eventName" required
+                                placeholder="e.g. Summer Fest 2026">
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label text-muted small">Date</label>
+                                <input type="date" class="form-control bg-transparent text-body" id="eventDate"
+                                    required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label text-muted small">Location</label>
+                                <input type="text" class="form-control bg-transparent text-body" id="eventLocation"
+                                    required placeholder="Venue">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label text-muted small">Category</label>
+                                <select class="form-select bg-transparent text-body" id="eventCategory">
+                                    <option>College Event</option>
+                                    <option>Wedding</option>
+                                    <option>Corporate</option>
+                                    <option>DJ Night</option>
+                                    <option>Festival</option>
+                                    <option>Other</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label text-muted small">Expected Attendees</label>
+                                <input type="number" class="form-control bg-transparent text-body" id="eventAttendees"
+                                    required min="1" value="100">
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label text-muted small">Total Planned Budget (₹)</label>
+                            <input type="number" class="form-control bg-transparent text-body" id="eventBudget" required
+                                min="0" step="0.01" value="1000">
+                        </div>
+                        <button type="submit" class="btn btn-primary-custom w-100 fw-bold shadow-sm">Create
+                            Event</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Category Modal -->
+    <div class="modal fade" id="addCategoryModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content glass-card border-0">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">Allocate Budget</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addCategoryForm">
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Category Name</label>
+                            <input type="text" class="form-control bg-transparent text-body" id="catName" required
+                                placeholder="e.g. Venue, Food, Decor">
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label text-muted small">Allocated Amount (₹)</label>
+                            <input type="number" class="form-control bg-transparent text-body" id="catAmount" required
+                                min="0" step="0.01">
+                        </div>
+                        <button type="submit" class="btn btn-primary-custom w-100 fw-bold">Save Allocation</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Income Modal -->
+    <div class="modal fade" id="addIncomeModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content glass-card border-0">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">Record Income</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addIncomeForm">
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Source</label>
+                            <input type="text" class="form-control bg-transparent text-body" id="incSource" required
+                                placeholder="e.g. Ticket Sales, Sponsor">
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label text-muted small">Amount (₹)</label>
+                                <input type="number" class="form-control bg-transparent text-body" id="incAmount"
+                                    required min="0" step="0.01">
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label text-muted small">Date</label>
+                                <input type="date" class="form-control bg-transparent text-body" id="incDate" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 fw-bold shadow-sm"
+                            style="background:var(--success-color); border:none;">Record Income</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Expense Modal -->
+    <div class="modal fade" id="addExpenseModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content glass-card border-0">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">Record Expense</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addExpenseForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label text-muted small">Category</label>
+                                <input type="text" class="form-control bg-transparent text-body" id="expCategory"
+                                    required placeholder="e.g. Venue, Food">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label text-muted small">Amount (₹)</label>
+                                <input type="number" class="form-control bg-transparent text-body" id="expAmount"
+                                    required min="0" step="0.01">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label text-muted small">Vendor (Optional)</label>
+                                <input type="text" class="form-control bg-transparent text-body" id="expVendor"
+                                    placeholder="Vendor Name">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label text-muted small">Payment Method</label>
+                                <select class="form-select bg-transparent text-body" id="expMethod">
+                                    <option>Cash</option>
+                                    <option>Credit Card</option>
+                                    <option>Bank Transfer</option>
+                                    <option>Check</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label text-muted small">Date</label>
+                            <input type="date" class="form-control bg-transparent text-body" id="expDate" required>
+                        </div>
+                        <button type="submit" class="btn btn-danger w-100 fw-bold shadow-sm"
+                            style="background:var(--danger-color); border:none;">Record Expense</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Theme Switch -->
+    <div class="theme-switch" onclick="toggleTheme()" id="theme-toggle-btn">
+        <i class="fas fa-moon" id="themeIcon"></i>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/app.js"></script>
+    <script src="/static/js/events.js"></script>
+</body>
+
+</html>
