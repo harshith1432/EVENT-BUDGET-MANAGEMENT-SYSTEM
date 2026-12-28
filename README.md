@@ -1,5 +1,7 @@
 # EVENT-BUDGET-MANAGEMENT-SYSTEM 🎯
 
+[![CI](https://github.com/harshith1432/EVENT-BUDGET-MANAGEMENT-SYSTEM/actions/workflows/ci.yml/badge.svg)](https://github.com/harshith1432/EVENT-BUDGET-MANAGEMENT-SYSTEM/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) ![Python](https://img.shields.io/badge/python-3.12-blue.svg)
+
 A production-ready, scalable, secure, and AI-assisted web platform that helps users plan, manage, analyze, and optimize event budgets.
 
 
